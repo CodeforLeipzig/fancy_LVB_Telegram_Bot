@@ -19,7 +19,7 @@ function getDeparturesForStationPromise (station) {
   try {
     return lvb.departures(commonStationHelper.normalizeStationId(station.id), new Date())
   } catch(error) {
-    bot.sendMessage(msg.chat.id, 'Fehler ' + error.message)
+    throw error
   }
 }
 exports.getDeparturesForStationPromise = getDeparturesForStationPromise

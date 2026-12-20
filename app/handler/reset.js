@@ -2,7 +2,7 @@ const globalStationsHelper = require('../helper/globalstations')
 const stationsHelper = require('../helper/stations')
 
 exports.handleCommandReset = function (bot, msg, match) {
-  if (globalStationsHelper.globalStationsLength() === 0) {
+  if (globalStationsHelper.isEmpty()) {
     bot.sendMessage(msg.chat.id, 'Liste ist bereits leer.')
     return
   }
@@ -36,19 +36,19 @@ function handleSecondDeleteCompleteListRequest(bot, msg, query) {
   bot.answerCallbackQuery(query.id);
   if (query.data === 'reset') {
     globalStationsHelper.deleteGlobalStations();
-    bot.sendMessage(query.message.chat.id, 'Liste wurde gelöscht', globalStationsHelper.removeKeyboard());
+    bot.sendMessage(query.message.chat.id, 'Liste wurde gelöscht', { reply_markup: { remove_keyboard: true } });
   } else {
     bot.sendMessage(query.message.chat.id, 'Ok, dann nicht.');
   }
 }
 
 function handleMatchingStation(bot, msg, station) {
-  if (globalStationsHelper.globalStationsLength() === 1) {
+  if (globalStationsHelper.isEmpty()) {
     globalStationsHelper.deleteGlobalStations()
     bot.sendMessage(msg.chat.id, `${station.name} wurde gelöscht.`,
-      globalStationsHelper.removeKeyboard());
+      { reply_markup: { remove_keyboard: true } });
   } else {
-    globalStationsHelper.removeFromGlobalStations(station);
+    globalStationsHelper.removeFromGlobalStations(station.name);
     bot.sendMessage(msg.chat.id, `${station.name} wurde gelöscht.`,
       globalStationsHelper.globalStationsAsKeyboard());
   }

@@ -17,7 +17,7 @@ exports.normalizeStationName = function (station) {
   return station.name
 }
 
-exports.getMatchingStations = function (stations, charSequence, contextResolver) {
+exports.getMatchingStations = function (stations, charSequence, contextResolver = () => true) {
   return withCompositeStations(stations)
     .filter(stop => stationIncludesStringInName(stop, charSequence))
     .filter(stop => contextResolver(stop))
@@ -52,7 +52,7 @@ function removeDuplicateStations(stations) {
 }
 
 function stationIncludesStringInName (station, charSequence) {
-  return station.name.toLowerCase().includes(charSequence.toLowerCase())
+  return station.name.toLowerCase().includes(String(charSequence).toLowerCase())
 }
 
 exports.transformToSelectableStationNames = function (stations) {

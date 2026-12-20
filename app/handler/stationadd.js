@@ -1,7 +1,6 @@
 const gtfsHelper = require('../helper/gtfs')
 const stationsHelper = require('../helper/stations')
 const globalStationsHelper = require('../helper/globalstations')
-const commonStationsHelper = require('../helper/commonstations')
 
 function defaultContextFun() { 
   return true 
@@ -13,15 +12,10 @@ exports.handleCommandAdd = function (bot, msg, match, isInCurrentContext) {
     bot.sendMessage(msg.chat.id, 'Bitte gib eine Haltestelle ein.')
     return
   }
-  currentContextFun = isInCurrentContext
+  currentContextFun = isInCurrentContext || defaultContextFun
   gtfsHelper.fetchAllStops().then(data => {
-    const matchingStations = stationsHelper.getMatchingStations(data, match[2], currentContextFun)
-    const formattedStations = matchingStations.map(station => {
-      station.name = commonStationsHelper.normalizeStationName(station)
-      return station
-    })
-    return Promise.resolve(formattedStations)
-  }).then(stations => stationsHelper.handleMatchingStations(bot, msg, stations, match[0], handleMatchingStation))
+    return stationsHelper.getMatchingStations(data, match[2], currentContextFun)
+  }).then(stations => stationsHelper.handleMatchingStations(bot, msg, stations, match[2], handleMatchingStation))
 }
 
 function handleMatchingStation(bot, msg, station) {

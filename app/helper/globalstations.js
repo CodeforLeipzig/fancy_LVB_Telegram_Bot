@@ -5,6 +5,10 @@ exports.globalStationsLength = function () {
   return globalStations.length
 }
 
+exports.isEmpty = function () {
+  return globalStations.length === 0
+}
+
 exports.getMatchingGlobalStations = function (stationName) {
   return commonStationHelper.getMatchingStations(globalStations, stationName)
 }
@@ -25,7 +29,10 @@ function containedInGlobalStations(station) {
 exports.containedInGlobalStations = containedInGlobalStations;
 
 exports.removeFromGlobalStations = function (station) {
-  globalStations.splice(globalStations.indexOf(station), 1)
+  const index = globalStations.findIndex(s => s === station || s.name === station)
+  if (index !== -1) {
+    globalStations.splice(index, 1)
+  }
 }
 
 function deleteGlobalStations() {
