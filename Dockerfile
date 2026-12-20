@@ -1,6 +1,7 @@
-FROM node:8
+FROM cgr.dev/chainguard/node:latest
 WORKDIR /usr/src/app
 COPY package*.json ./
 RUN npm install
 COPY . .
-CMD [ "npm", "run", "start" ]
+ENTRYPOINT [ "npm" ]
+CMD [ "run", "start" ]
