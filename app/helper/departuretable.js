@@ -2,7 +2,7 @@ const table = require('text-table')
 const sortHelper = require('./departuresort')
 const calcHelper = require('./departurecalc')
 
-const MAX_LETTER_COUNT = 17;
+const MAX_LETTER_COUNT = 12;
 
 exports.createAnswerForDepartureResult = function(departureResults) {
   var departure = []
@@ -52,9 +52,16 @@ function answerToTable(answer) {
   const style = {
   align: ['r',
     'l',
-    'r']
+    'r'],
+  hsep: ' '
   };
-  return table(shortenName(answer), style)
+  return table(shortenName(mergeDelay(answer)), style)
+}
+
+// Keep delay entries on the same line as the departure minutes, so wide
+// rows do not wrap inside Telegram's monospace message bubble.
+function mergeDelay(answer) {
+  return answer.map(row => [row[0], row[1], `${row[2]}${row[3]}`.trim()])
 }
 
 function shortenName(answer) {

@@ -166,7 +166,7 @@ describe('test departure table format', () => {
         ]
       ]
       const result = departureTable(station, answer)
-      expect(result).to.equal('Abfahrten für *MyStation*\n`1  Direction 1       +3\n1  Direction 1  20`')
+      expect(result).to.equal('Abfahrten für *MyStation*\n`1 Direction 1 +3\n1 Direction 1 20`')
     });
   });
 });
