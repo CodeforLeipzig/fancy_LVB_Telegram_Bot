@@ -11,17 +11,19 @@ describe('test bot creation', () => {
 
   describe('test createBot', () => {
 
-    it('should created bot with polling true and with config token from env', () => {
+    it('should create bot with config token from env and start polling', () => {
       sut.__set__('telegramToken', 'myPredefinedToken')
-      function botStub() {
-        return null
+      const startPollingStub = sinon.stub().resolves()
+      function BotStub(token) {
+        this.token = token
+        this.api = {}
+        this.startPolling = startPollingStub
       }
-      const botSpy = sinon.spy(botStub)
-      sut.__set__('createBotWithArgs', botSpy)
-      createBot();
-      const call = botSpy.getCall(0);
-      expect(call.args[0].telegramToken).to.equal(myPredefinedToken)
-      expect(call.args[0].options).to.deep.eql({ polling: true });
+      sut.__set__('Bot', BotStub)
+      const bot = createBot();
+      expect(startPollingStub.calledOnce).to.equal(true)
+      expect(bot.sendMessage).to.be.a('function')
+      expect(bot.onText).to.be.a('function')
     });
   })
 

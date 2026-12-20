@@ -1,5 +1,3 @@
-process.env['NTBA_FIX_319'] = 1
-
 const { handleCommandStart, handleCommandHelp } = require('./handler/general')
 const { handleContext, isInCurrentContext } = require('./handler/context')
 const { handleCommandPlan } = require('./handler/plan')
