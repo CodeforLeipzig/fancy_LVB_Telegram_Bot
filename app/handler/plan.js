@@ -1,3 +1,4 @@
+const path = require('path')
 const jmap = require('../../config/maps.json')
 
 exports.handleCommandPlan = function (bot, msg) {
@@ -25,7 +26,11 @@ function getPlanSelection () {
 function handlePlanSelection (bot, msg, query) {
   bot.answerCallbackQuery(query.id)
   bot.sendChatAction(msg.chat.id, 'upload_document')
-  bot.sendDocument(msg.chat.id, jmap[query.data].path, getPlanAsDocument(query))
+  bot.sendDocument(msg.chat.id, resolveMapPath(query.data), getPlanAsDocument(query))
+}
+
+function resolveMapPath (index) {
+  return path.join(__dirname, '../../', jmap[index].path)
 }
 
 function getPlanAsDocument (query) {

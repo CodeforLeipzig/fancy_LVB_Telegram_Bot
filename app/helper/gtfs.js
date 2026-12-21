@@ -1,4 +1,3 @@
-const fetch = require('node-fetch')
 const NodeCache = require('node-cache')
 const gtfsCache = new NodeCache();
 const stopKey = "stops"
@@ -9,24 +8,19 @@ exports.fetchAllStops = function(bot, msg) {
   if(stops) {
     return Promise.resolve(stops);
   }
-  try {
-    return fetch('https://gtfs.leipzig.codefor.de/otp/routers/default/index/stops').then(
-      result => {
-        const retrievedStops = result.json()
-        gtfsCache.set(stopKey, retrievedStops)
-        return retrievedStops
-      }
-    )
-  } catch (error) {
-    bot.sendMessage(msg, 'Fehler beim Abrufen der Haltestellen')
-    return Promise.resolve([])
-  }
+  return fetch('https://gtfs.codeforleipzig.de/otp/routers/default/index/stops')
+    .then(result => result.json())
+    .then(retrievedStops => {
+      gtfsCache.set(stopKey, retrievedStops)
+      return retrievedStops
+    })
+    .catch(() => [])
 }
 
 exports.fetchDeparture = function(bot, msg, stopId) {
   try {
     const now = moment().format('YYYYMMDD')
-    return fetch(`https://gtfs.leipzig.codefor.de/otp/routers/default/index/stops/${stopId}/stoptimes/${now}`).then(response => {
+    return fetch(`https://gtfs.codeforleipzig.de/otp/routers/default/index/stops/${stopId}/stoptimes/${now}`).then(response => {
       return response.text()
     }).then(result => {
         const retrievedDepartures = JSON.parse(result)

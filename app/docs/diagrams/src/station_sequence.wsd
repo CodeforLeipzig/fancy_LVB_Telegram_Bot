@@ -6,7 +6,7 @@ bot -> "app.js": "<Station name>"
 "handler/station.js" -> "helper/gtfs.js": fetchAllStops
 "helper/gtfs.js" -> "node-cache": look up stations
 alt cache is empty
-  "helper/gtfs.js" -> "node-fetch": "fetch https://gtfs.leipzig.codefor.de/\notp/routers/default/index/stops"
+  "helper/gtfs.js" -> "node-fetch": "fetch https://gtfs.codeforleipzig.de/\notp/routers/default/index/stops"
   "helper/gtfs.js" <-- "node-fetch": all stops
   "helper/gtfs.js" -> "node-cache": put stops into cache
 else serve from cache

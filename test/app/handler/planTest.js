@@ -69,7 +69,7 @@ function assertSendingTheRightDocument(queryListener, myChatId, callbackSpy,
   expect(sendActionSpy.getCall(0).args[1]).to.equal('upload_document')
 
   expect(sendDocSpy.getCall(0).args[0]).to.equal(myChatId)
-  expect(sendDocSpy.getCall(0).args[1]).to.equal('path2')
+  expect(sendDocSpy.getCall(0).args[1]).to.equal(require('path').join(__dirname, '../../../', 'path2'))
 
   const doc = sendDocSpy.getCall(0).args[2]
   const expectedDoc = {

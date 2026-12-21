@@ -8,6 +8,10 @@ exports.handlePotentialStation = function (bot, msg, match, contextResolver) {
   gtfsHelper.fetchAllStops().then(data => {
     return stationsHelper.getMatchingStations(data, match[0], contextResolver)
   }).then(stations => stationsHelper.handleMatchingStations(bot, msg, stations, match[0], handleMatchingStation))
+  .catch(err => {
+    console.error('Station handler error:', err)
+    bot.sendMessage(msg.chat.id, 'Fehler: ' + err.message)
+  })
 }
 
 function handleMatchingStation (bot, msg, station) {

@@ -1,9 +1,15 @@
-const { Bot } = require('node-telegram-bot-api')
+const { Bot, InputFile } = require('node-telegram-bot-api')
+const fs = require('fs')
+const path = require('path')
 const telegramToken = getTelegramToken('TELEGRAM_TOKEN', '../../config/config')
 
 // Create a bot that uses 'polling' to fetch new updates
 exports.createBot = function () {
   const bot = new Bot(telegramToken)
+  bot.use((ctx, next) => {
+    console.log('UPDATE:', JSON.stringify(ctx.update).substring(0, 200))
+    return next()
+  })
   bot.startPolling().catch(err => console.error('Polling error:', err))
   return wrapBot(bot)
 }
@@ -14,7 +20,12 @@ function wrapBot (bot) {
   const api = bot.api
   return {
     sendMessage: (chatId, text, extra) => api.sendMessage({ chat_id: chatId, text, ...extra }),
-    sendDocument: (chatId, document, extra) => api.sendDocument({ chat_id: chatId, document, ...extra }),
+    sendDocument: async (chatId, document, extra) => {
+      const doc = isLocalPath(document)
+        ? new InputFile(await fs.promises.readFile(document), { filename: path.basename(document) })
+        : document
+      return api.sendDocument({ chat_id: chatId, document: doc, ...extra })
+    },
     sendChatAction: (chatId, action) => api.sendChatAction({ chat_id: chatId, action }),
     answerCallbackQuery: (id, extra) => api.answerCallbackQuery({ callback_query_id: id, ...extra }),
     onText: (regex, cb) => bot.hears(regex, ctx => cb(ctx.message, ctx.match)),
@@ -36,8 +47,16 @@ function registerListener (bot, kind, cb, once) {
       if (fired) return
       fired = true
     }
-    cb(ctx[kind])
+    cb(ctx[toCamelCase(kind)])
   })
+}
+
+function toCamelCase (snake) {
+  return snake.replace(/_([a-z])/g, (_, c) => c.toUpperCase())
+}
+
+function isLocalPath (value) {
+  return typeof value === 'string' && !/^https?:\/\//.test(value)
 }
 
 function getTelegramToken(envParam, file) {

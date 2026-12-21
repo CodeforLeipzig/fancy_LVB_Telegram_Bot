@@ -18,6 +18,7 @@ describe('test bot creation', () => {
         this.token = token
         this.api = {}
         this.startPolling = startPollingStub
+        this.use = sinon.stub().returnsThis()
       }
       sut.__set__('Bot', BotStub)
       const bot = createBot();

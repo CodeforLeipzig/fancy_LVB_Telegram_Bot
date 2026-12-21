@@ -5,7 +5,7 @@ const rewire = require('rewire');
 const sut = rewire('../../../app/helper/gtfs.js');
 
 describe('test helper module gtfs', () => {
-  const requestURL = 'https://gtfs.leipzig.codefor.de/otp/routers/default/index/stops'
+  const requestURL = 'https://gtfs.codeforleipzig.de/otp/routers/default/index/stops'
 
   describe('test fetchAllStops', () => {
     const gtfsCacheStub = {
@@ -13,7 +13,6 @@ describe('test helper module gtfs', () => {
       set: () => null
     }
     var bot = null;
-    var sendMessageSpy = null;
     var msg = null;
     const myChatId = 'myChatId';
 
@@ -22,7 +21,6 @@ describe('test helper module gtfs', () => {
       bot = {
         sendMessage: () => null
       };
-      sendMessageSpy = sinon.spy(bot, 'sendMessage');
       msg = {
         chat: {
           id: myChatId
@@ -79,8 +77,8 @@ describe('test helper module gtfs', () => {
       });
     })
 
-    it('when cache empty, and fetch throws error, empty list is returned', () => {
-      const fetchFake = sinon.fake.throws(new Error())
+    it('when cache empty, and fetch rejects, empty list is returned', () => {
+      const fetchFake = sinon.fake.rejects(new Error())
       sut.__set__('fetch', fetchFake)
 
       const gtfsCacheGetStub = sinon.stub(gtfsCacheStub, 'get')
@@ -92,7 +90,6 @@ describe('test helper module gtfs', () => {
         expect(content).to.be.empty;
         assertCacheGetInteraction(gtfsCacheGetStub)
         assertFetchInteraction(fetchFake)
-        assertBotErrorMessage(sendMessageSpy, msg)
       });
     })
   });
@@ -119,12 +116,5 @@ describe('test helper module gtfs', () => {
     const cacheCall2 = gtfsCacheSetSpy.getCall(0);
     expect(cacheCall2.args[0]).to.equal('stops');
     expect(cacheCall2.args[1]).to.equal(jsonContent);
-  }
-
-  function assertBotErrorMessage(sendMessageSpy, msg) {
-    const call = sendMessageSpy.getCall(0)
-    expect(call.args[0]).to.equal(msg)
-    const expectedAnswer = 'Fehler beim Abrufen der Haltestellen'
-    expect(call.args[1]).eq(expectedAnswer)
   }
 });
