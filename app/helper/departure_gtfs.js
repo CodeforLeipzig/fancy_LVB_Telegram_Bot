@@ -22,4 +22,5 @@ function getDeparturesForStationPromise (bot, msg, station) {
     bot.sendMessage(msg.chat.id, 'Fehler ' + error.message)
   }
 }
-exports.getDeparturesForStationPromise = getDeparturesForStationPromise
+
+exports.getDeparturesForStationPromise = getDeparturesForStationPromise;

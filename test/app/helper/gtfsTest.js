@@ -5,7 +5,7 @@ const rewire = require('rewire');
 const sut = rewire('../../../app/helper/gtfs.js');
 
 describe('test helper module gtfs', () => {
-  const requestURL = 'https://gtfs.codeforleipzig.de/otp/routers/default/index/stops'
+  const graphqlURL = 'https://gtfs.codeforleipzig.de/otp/routers/default/index/graphql'
 
   describe('test fetchAllStops', () => {
     const gtfsCacheStub = {
@@ -32,14 +32,10 @@ describe('test helper module gtfs', () => {
       sinon.restore()
     })
 
-    it('when cache empty, fetch result is set to cache before result is returned', (done) => {
-      const jsonContent = [{
-        dummy: "dummy"
-      }]
-      const stops = {
-        json: () => jsonContent
-      }
-      const fetchFake = sinon.fake.resolves(stops)
+    it('when cache empty, graphql stops are mapped and set to cache before result is returned', (done) => {
+      const graphqlStops = [{ gtfsId: '1:de:1', name: 'Stop A', lat: 1, lon: 2 }]
+      const mappedStops = [{ id: '1:de:1', name: 'Stop A', lat: 1, lon: 2 }]
+      const fetchFake = sinon.fake.resolves({ json: () => ({ data: { stops: graphqlStops } }) })
       sut.__set__('fetch', fetchFake)
 
       const gtfsCacheGetStub = sinon.stub(gtfsCacheStub, 'get')
@@ -48,29 +44,24 @@ describe('test helper module gtfs', () => {
       const result = sut.fetchAllStops(bot, msg)
 
       result.then((content) => {
-        expect(content).to.equal(jsonContent);
-        assertGetterSetterInteractions(gtfsCacheGetStub, gtfsCacheSetSpy, fetchFake, jsonContent)
+        expect(content).to.deep.equal(mappedStops);
+        assertGetterSetterInteractions(gtfsCacheGetStub, gtfsCacheSetSpy, fetchFake, mappedStops)
         done();
       });
     })
 
     it('when cache not empty, cache content is returned directly', (done) => {
-      const jsonContent = [{
-        dummy: "dummy"
-      }]
-      const stops = {
-        json: () => jsonContent
-      }
-      const fetchFake = sinon.fake.returns(Promise.resolve(stops))
+      const cachedStops = [{ id: '1:de:1', name: 'Stop A' }]
+      const fetchFake = sinon.fake.resolves({ json: () => ({ data: { stops: [] } }) })
       sut.__set__('fetch', fetchFake)
 
       const gtfsCacheGetStub = sinon.stub(gtfsCacheStub, 'get')
-      gtfsCacheGetStub.returns(jsonContent)
+      gtfsCacheGetStub.returns(cachedStops)
 
       const result = sut.fetchAllStops(bot, msg)
 
       result.then((content) => {
-        expect(content).to.equal(jsonContent);
+        expect(content).to.equal(cachedStops);
         assertCacheGetInteraction(gtfsCacheGetStub)
         expect(fetchFake.getCall(0)).to.be.null
         done();
@@ -94,11 +85,11 @@ describe('test helper module gtfs', () => {
     })
   });
 
-  function assertGetterSetterInteractions(gtfsCacheGetStub, gtfsCacheSetSpy, fetchFake, 
-      jsonContent) {
+  function assertGetterSetterInteractions(gtfsCacheGetStub, gtfsCacheSetSpy, fetchFake,
+      mappedStops) {
     assertCacheGetInteraction(gtfsCacheGetStub)
     assertFetchInteraction(fetchFake)
-    assertCacheSetInteraction(gtfsCacheSetSpy, jsonContent)
+    assertCacheSetInteraction(gtfsCacheSetSpy, mappedStops)
   }
 
   function assertCacheGetInteraction(gtfsCacheGetStub) {
@@ -108,13 +99,14 @@ describe('test helper module gtfs', () => {
 
   function assertFetchInteraction(fetchFake) {
     const fetchCall = fetchFake.getCall(0);
-    expect(fetchCall.args[0]).to
-      .equal(requestURL);
+    expect(fetchCall.args[0]).to.equal(graphqlURL);
+    const body = JSON.parse(fetchCall.args[1].body);
+    expect(body.query).to.contain('stops');
   }
 
-  function assertCacheSetInteraction(gtfsCacheSetSpy, jsonContent) {
+  function assertCacheSetInteraction(gtfsCacheSetSpy, mappedStops) {
     const cacheCall2 = gtfsCacheSetSpy.getCall(0);
     expect(cacheCall2.args[0]).to.equal('stops');
-    expect(cacheCall2.args[1]).to.equal(jsonContent);
+    expect(cacheCall2.args[1]).to.deep.equal(mappedStops);
   }
 });

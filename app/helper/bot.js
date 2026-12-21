@@ -7,7 +7,6 @@ const telegramToken = getTelegramToken('TELEGRAM_TOKEN', '../../config/config')
 exports.createBot = function () {
   const bot = new Bot(telegramToken)
   bot.use((ctx, next) => {
-    console.log('UPDATE:', JSON.stringify(ctx.update).substring(0, 200))
     return next()
   })
   bot.startPolling().catch(err => console.error('Polling error:', err))
