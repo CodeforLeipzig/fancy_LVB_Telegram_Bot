@@ -44,8 +44,10 @@ function collectDepartureCalls (bot, msg, stations) {
       calls.push(departureGtfsHelper.getDeparturesForStationPromise(bot, msg, station)
         .catch(() => []))
     } else {
-      calls.push(departureLvbHelper.getDeparturesForStationPromise(station)
+      calls.push(departureGtfsHelper.getDeparturesForStationPromise(bot, msg, station)
         .catch(() => []))
+//      calls.push(departureLvbHelper.getDeparturesForStationPromise(station)
+//        .catch(() => []))
     }
   })
   return calls

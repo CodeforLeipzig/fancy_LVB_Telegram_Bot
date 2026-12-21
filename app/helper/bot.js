@@ -36,18 +36,22 @@ function wrapBot (bot) {
 
 function registerListener (bot, kind, cb, once) {
   if (kind === 'location') {
-    bot.on('message', ctx => {
+    bot.on('message', (ctx, next) => {
       if (ctx.message && ctx.message.location) cb(ctx.message)
+      return next()
     })
     return
   }
   let fired = false
-  bot.on(kind, ctx => {
-    if (once) {
-      if (fired) return
-      fired = true
+  bot.on(kind, (ctx, next) => {
+    if (once && fired) return next()
+    if (once) fired = true
+    try {
+      cb(ctx[toCamelCase(kind)])
+    } catch (err) {
+      console.error('Listener error:', err)
     }
-    cb(ctx[toCamelCase(kind)])
+    return next()
   })
 }
 

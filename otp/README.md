@@ -17,7 +17,7 @@ Verkehrsverbund) with a Leipzig OpenStreetMap extract for the street network.
 
 ```bash
 docker build -t otp-lvb:2.10 .
-docker run -d -p 8080:8080 otp-lvb:2.10
+docker run -d -p 8087:8080 otp-lvb:2.10
 ```
 
 - Debug UI: http://localhost:8080/

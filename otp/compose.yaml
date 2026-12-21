@@ -1,0 +1,11 @@
+services:
+  otp:
+    build: .
+    image: otp-lvb:2.10
+    container_name: otp-lvb
+    restart: always
+    ports:
+      - "8087:8080"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro

@@ -18,9 +18,12 @@ exports.normalizeStationName = function (station) {
 }
 
 exports.getMatchingStations = function (stations, charSequence, contextResolver = () => true) {
-  return withCompositeStations(stations)
+  const matches = withCompositeStations(stations)
     .filter(stop => stationIncludesStringInName(stop, charSequence))
     .filter(stop => contextResolver(stop))
+  const exact = matches.filter(stop =>
+    exports.normalizeStationName(stop).toLowerCase() === String(charSequence).trim().toLowerCase())
+  return exact.length > 0 ? exact : matches
 }
 
 function withCompositeStations(stations) {
