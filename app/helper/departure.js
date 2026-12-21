@@ -1,12 +1,7 @@
 const tableHelper = require('./departuretable')
 
 exports.getDeparturesForStation = function (bot, msg, station) {
-  if (station.name.includes(' ZUG')) {
-    require('./departure_gtfs').getDeparturesForStation(bot, msg, station)
-  } else {
-    //require('./departure_lvb').getDeparturesForStation(bot, msg, station)
-    require('./departure_gtfs').getDeparturesForStation(bot, msg, station)
-  }
+  require('./departure_hafas').getDeparturesForStation(bot, msg, station)
 }
 
 exports.handleDeparture = function (bot, msg, station, departureResults) {
