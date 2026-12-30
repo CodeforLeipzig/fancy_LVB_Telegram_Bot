@@ -19,9 +19,9 @@ exports.handleCommandLocation = function (bot, msg) {
     }
   })
   bot.once('callback_query', query => {
-    const station = selection.find(station => station.id === query.data)
+    const station = selection.find(s => String(s.id) === String(query.data))
     bot.answerCallbackQuery(query.id)
+    if (!station) return
     stationHelper.handleMatchingStation(bot, msg, station)
-  })
   })
 }
