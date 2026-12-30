@@ -24,4 +24,5 @@ exports.handleCommandLocation = function (bot, msg) {
     if (!station) return
     stationHelper.handleMatchingStation(bot, msg, station)
   })
+  })
 }
